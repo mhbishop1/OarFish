@@ -26,16 +26,17 @@ function Macro({ label, current, target, unit, color }) {
 }
 
 export default function Goals() {
-  const { profile } = useApp()
+  const { profile, updateProfile } = useApp()
   const [checkin, setCheckin] = useState(null)
   const [history, setHistory] = useState([])
   const [tab, setTab] = useState('daily')
-  const [goals, setGoals] = useState({
+  const [goals, setGoals] = useState(profile.nutritionTargets || {
     calories: 3200, protein: 180, carbs: 420, fats: 85, hydration: 3.5
   })
   const [today, setToday] = useState({
     weight: '', hrv: '', sleepHours: '', sleepQuality: '4',
     mood: '4', fatigue: '3', readiness: '4',
+    restingHr: '', soreness: '1', healthNotes: '',
     calories: '', protein: '', carbs: '', fats: '', hydration: '',
     notes: '',
   })
@@ -55,6 +56,12 @@ export default function Goals() {
     alert('Daily check-in saved!')
   }
 
+  const saveFuel = async () => {
+    await saveDailyCheckin({ ...today })
+    await updateProfile({ nutritionTargets: goals })
+    alert("Today's fuel and targets saved!")
+  }
+
   const readinessScore = (() => {
     const hrv = parseFloat(today.hrv)
     const sleep = parseFloat(today.sleepHours)
@@ -69,8 +76,8 @@ export default function Goals() {
   return (
     <div className="page-container space-y-4">
       <div className="pt-2">
-        <h1 className="text-2xl font-black text-sunset-text">Goals & Check-in</h1>
-        <p className="text-sunset-muted text-xs">Daily readiness, nutrition & fitness targets</p>
+        <h1 className="text-2xl font-black text-sunset-text">Wellness & Goals</h1>
+        <p className="text-sunset-muted text-xs">Daily mood, recovery, nutrition & fitness</p>
       </div>
 
       {/* Tabs */}
@@ -132,6 +139,10 @@ export default function Goals() {
                   onChange={e => set('sleepQuality', e.target.value)} className="accent-sunset-pink" />
               </div>
             </div>
+            <div>
+              <label className="input-label">Resting heart rate (bpm)</label>
+              <input type="number" placeholder="55" value={today.restingHr} onChange={e => set('restingHr', e.target.value)} />
+            </div>
           </Card>
 
           <Card className="p-4 space-y-3">
@@ -157,6 +168,24 @@ export default function Goals() {
               <textarea rows={2} placeholder="How are you feeling today?" value={today.notes}
                 onChange={e => set('notes', e.target.value)} />
             </div>
+          </Card>
+
+          <Card className="p-4 space-y-3">
+            <p className="section-title">Body & Health</p>
+            <div>
+              <label className="input-label">Muscle soreness (1–10): {today.soreness}</label>
+              <input type="range" min="1" max="10" value={today.soreness}
+                onChange={e => set('soreness', e.target.value)} className="w-full accent-sunset-orange" />
+              <div className="flex justify-between text-xs text-sunset-muted mt-1">
+                <span>None</span><span>Severe</span>
+              </div>
+            </div>
+            <div>
+              <label className="input-label">Health notes (optional)</label>
+              <textarea rows={2} placeholder="Injury, symptoms, or anything to keep track of" value={today.healthNotes}
+                onChange={e => set('healthNotes', e.target.value)} />
+            </div>
+            <p className="text-sunset-muted text-xs">Personal wellness entries are stored on this device.</p>
           </Card>
 
           <button className="btn-primary w-full" onClick={save}>
@@ -210,7 +239,7 @@ export default function Goals() {
             <p>• Target 1.6–2.2g protein/kg bodyweight per day</p>
           </div>
 
-          <button className="btn-primary w-full" onClick={save}>
+          <button className="btn-primary w-full" onClick={saveFuel}>
             <Check size={16} /> Save Today's Fuel
           </button>
         </div>

@@ -1,11 +1,11 @@
 import { NavLink, useLocation } from 'react-router-dom'
-import { Home, Gauge, Dumbbell, Target, TrendingUp } from 'lucide-react'
+import { Home, Gauge, Dumbbell, Heart, TrendingUp } from 'lucide-react'
 
 const TABS = [
   { to: '/',         icon: Home,       label: 'Home'  },
   { to: '/erg',      icon: Gauge,      label: 'Erg'   },
   { to: '/train',    icon: Dumbbell,   label: 'Train' },
-  { to: '/goals',    icon: Target,     label: 'Goals' },
+  { to: '/goals',    icon: Heart,      label: 'Wellness' },
   { to: '/progress', icon: TrendingUp, label: 'Stats' },
 ]
 
