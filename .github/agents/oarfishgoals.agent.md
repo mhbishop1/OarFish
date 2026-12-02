@@ -1,4 +1,4 @@
----
+ ---
 name: oarfishgoals
 description: Roadmap agent for OarFish, the rowing training PWA. Plans and builds the athlete and coach features listed below, one small, tested slice at a time.
 ---
